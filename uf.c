@@ -1,28 +1,42 @@
 #include "DS.h"
+#include <stdlib.h>
 
 void uf_init(WeightedUF *p_uf, int n)
 {
-	p_uf->N = n;
-	p_uf->id = (int *) malloc(sizeof(int) * n);
-	p_uf->sz = (int *) malloc(sizeof(int) * n);	
-	int i;
-	for (i = 0; i < n; i++) {
-		p_uf->id[i] = i;
-		p_uf->sz[i] = 1;
-	}
-}
+    p_uf->N = n;
 
-int uf_connected(WeightedUF *p_uf, int p, int q)
-{
-	/* Энд функцийг хэрэгжүүлнэ үү */
+    p_uf->id = malloc(n * sizeof(int));
+    p_uf->sz = malloc(n * sizeof(int));
+
+    for (int i = 0; i < n; i++) {
+        p_uf->id[i] = i;
+        p_uf->sz[i] = 1;
+    }
 }
 
 int uf_find(WeightedUF *p_uf, int p)
 {
-	/* Энд функцийг хэрэгжүүлнэ үү */
+    while (p != p_uf->id[p]) {
+        p_uf->id[p] = p_uf->id[p_uf->id[p]];
+        p = p_uf->id[p];
+    }
+
+    return p;
 }
 
 void uf_union(WeightedUF *p_uf, int p, int q)
 {
-	/* Энд функцийг хэрэгжүүлнэ үү */
+    int rootP = uf_find(p_uf, p);
+    int rootQ = uf_find(p_uf, q);
+
+    if (rootP == rootQ)
+        return;
+
+    if (p_uf->sz[rootP] < p_uf->sz[rootQ]) {
+        p_uf->id[rootP] = rootQ;
+        p_uf->sz[rootQ] += p_uf->sz[rootP];
+    } else {
+        p_uf->id[rootQ] = rootP;
+        p_uf->sz[rootP] += p_uf->sz[rootQ];
+    }
 }
